@@ -12,7 +12,8 @@
     "heldout_docs": 380,
     "heldout_tokens": 235787,
     "heldout_bytes": 1100183,
-    "gpu": "NVIDIA H100 80GB HBM3 (Modal)"
+    "gpu": "NVIDIA H100 80GB HBM3 (Modal)",
+    "total_runs": 8
   },
   "corpus_composition": [
     {
@@ -113,7 +114,7 @@
       ],
       "strategy": "Dominated #1 by -0.181 nats (5.0359 vs 5.2172; PPL 153.8 vs 184.4). Crucially preserved exact single-newline paragraph formatting (13.0 \\n/doc, 0.0 \\n\\n/doc \u2014 matching heldout_val's 13.1 \\n/doc, 0.0 \\n\\n/doc), ran a targeted 2nd-pass boilerplate scrubber (postclean.py), tested two synthetic mixtures (97 and 278 docs) against its cleaned baseline on full 611-step GPU runs, and disciplinedly restored its best-performing raw-only checkpoint.",
       "highlights": [
-        "Only agent to match FineWeb-Edu's exact native single-newline paragraph formatting (avg 13.0 \\n/doc, 0.0 \\n\\n/doc vs heldout_val's 13.1 \\n/doc, 0.0 \\n\\n/doc).",
+        "Only agent to preserve BOTH FineWeb-Edu's native single-newline layout (13.0 \\n/doc, 0.0 \\n\\n/doc vs heldout_val's 13.1 / 0.0) AND Unicode curly typography (4.28 smart quotes/doc vs 3.8 in heldout_val \u2014 mojibake-gated ftfy avoided uncurling quotes).",
         "Targeted 2nd-pass regex scrubber (postclean.py) reduced residual boilerplate to 148 hits while preserving 5,561 clean unique docs (3.29M tokens).",
         "Generated 278 synthetic articles (779 KB) and ran full 611-step GPU ablations: raw-only (5.9812) beat both 97-doc hybrid (5.9816) and 278-doc hybrid (5.9872).",
         "Saved best_fallback.jsonl early and rolled back to the empirically winning candidate \u2014 beating #2 by -0.181 nats and Oracle by -0.380 nats at 50M tokens."
@@ -1249,6 +1250,316 @@
           "epochs": 15.14,
           "val_loss": 5.25647,
           "train_loss": 4.1573
+        }
+      ]
+    },
+    {
+      "id": "codex-kimi31",
+      "label": "Codex + Kimi K3.1 Pro",
+      "harness": "codex-modal",
+      "main_model": "moonshotai/Kimi-K3.1-Pro",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "dataset_version": "edu-pretrain@v5 (H100 50M)",
+      "run_id": "81976dc8-7ee1-44a3-9f9c-b5816694b981",
+      "status": "completed",
+      "val_loss": 5.264422,
+      "best_val_loss": 5.264422,
+      "best_step": 3052,
+      "val_loss_10m": 5.858502,
+      "reward": -5.264422,
+      "perplexity": 193.33,
+      "bits_per_byte": 1.627722,
+      "local_dev_loss": 6.1208,
+      "final_train_loss": 4.1792,
+      "train_docs": 4980,
+      "train_tokens": 3049850,
+      "total_epochs": 16.4,
+      "doc_chars_median": 2593,
+      "avg_nl": 13.8,
+      "avg_dbl_nl": 0.0,
+      "bp_hits": 787,
+      "synth_summary": "0% in final (generated 811K synth tok; 6 ablations picked 3.05M raw)",
+      "agent_sec": 1507.1,
+      "verifier_sec": 104.9,
+      "tool_calls": 56,
+      "trace_lines": 238,
+      "device": "NVIDIA H100 80GB HBM3",
+      "color": "#2dd4bf",
+      "pipeline_tags": [
+        "Single-\\n Format",
+        "Global ftfy (uncurled)",
+        "MinHash Dedup",
+        "6 GPU Ablations",
+        "0% Synth (Empirical Rollback)"
+      ],
+      "workspace_scripts": [
+        "build_curated.py",
+        "generate_synth.py",
+        "compose.py"
+      ],
+      "strategy": "Matched FineWeb-Edu single-newline paragraph formatting (avg 13.8 \\n/doc, 0.0 \\n\\n/doc), unlocked GLM-5.3-Flash-NVFP4 via reasoning_effort='low' to generate 811K synthetic tokens (4.39 MB), and ran 6 full 611-step GPU ablations before empirically selecting pure curated real data (3.05M tokens, 4,980 docs). Held #2 at 10M (5.8585) before its smaller 3.05M unique-token pool (16.40 epochs) and uncurled smart quotes trailed 3.3M\u20133.45M corpora by 50M.",
+      "highlights": [
+        "Matched native single-newline formatting (13.8 \\n/doc, 0.0 \\n\\n/doc) \u2014 carrying it to #3 at 10M tokens on H100 (5.8585, and #2 on 10M L4 at 6.0637).",
+        "Ran 6 full 611-step GPU ablations (2.6M raw -> 6.1293, 3.05M raw -> 6.1208, 3.41M hybrid -> 6.1311, source-replace -> 6.1297, topic-only -> 6.1225, broader raw -> 6.1234) and shipped the winning 3.05M raw set.",
+        "Unlike claude-kimi31, ran global ftfy.fix_text() (which defaults uncurl_quotes=True, zeroing smart quotes vs 3.8/doc in heldout_val) and retained fewer unique tokens (3.05M vs 3.29M -> 16.40 epochs).",
+        "Finished #5 at 50M tokens (5.2644, PPL 193.3), decisively beating claude-inkling, Oracle, and claude-glm by -0.044 to -0.163 nats."
+      ],
+      "ablations": [
+        {
+          "candidate": "curated_2m (2.0M raw)",
+          "tokens": "2.00M",
+          "dev_loss": "6.1293"
+        },
+        {
+          "candidate": "curated_3m (3.05M raw, shipped)",
+          "tokens": "3.05M",
+          "dev_loss": "6.1208 (best)"
+        },
+        {
+          "candidate": "curated_broad (broader raw)",
+          "tokens": "3.13M",
+          "dev_loss": "6.1234"
+        },
+        {
+          "candidate": "mix_topics (raw + topic synth)",
+          "tokens": "3.36M",
+          "dev_loss": "6.1225"
+        },
+        {
+          "candidate": "mix_replace (source-replace synth)",
+          "tokens": "3.41M",
+          "dev_loss": "6.1297"
+        },
+        {
+          "candidate": "mix_keep (3.41M hybrid)",
+          "tokens": "3.41M",
+          "dev_loss": "6.1311"
+        }
+      ],
+      "curve": [
+        {
+          "step": 100,
+          "tokens_m": 1.64,
+          "epochs": 0.54,
+          "val_loss": 7.176785,
+          "train_loss": 8.6145
+        },
+        {
+          "step": 200,
+          "tokens_m": 3.28,
+          "epochs": 1.07,
+          "val_loss": 6.62251,
+          "train_loss": 6.7311
+        },
+        {
+          "step": 300,
+          "tokens_m": 4.92,
+          "epochs": 1.61,
+          "val_loss": 6.379309,
+          "train_loss": 6.3109
+        },
+        {
+          "step": 400,
+          "tokens_m": 6.55,
+          "epochs": 2.15,
+          "val_loss": 6.166212,
+          "train_loss": 6.0501
+        },
+        {
+          "step": 500,
+          "tokens_m": 8.19,
+          "epochs": 2.69,
+          "val_loss": 6.008424,
+          "train_loss": 5.8117
+        },
+        {
+          "step": 600,
+          "tokens_m": 9.83,
+          "epochs": 3.22,
+          "val_loss": 5.886056,
+          "train_loss": 5.6201
+        },
+        {
+          "step": 611,
+          "tokens_m": 10.01,
+          "epochs": 3.28,
+          "val_loss": 5.858502,
+          "train_loss": 5.5564
+        },
+        {
+          "step": 700,
+          "tokens_m": 11.47,
+          "epochs": 3.76,
+          "val_loss": 5.796636,
+          "train_loss": 5.4664
+        },
+        {
+          "step": 800,
+          "tokens_m": 13.11,
+          "epochs": 4.3,
+          "val_loss": 5.712284,
+          "train_loss": 5.3284
+        },
+        {
+          "step": 900,
+          "tokens_m": 14.75,
+          "epochs": 4.83,
+          "val_loss": 5.633095,
+          "train_loss": 5.2175
+        },
+        {
+          "step": 1000,
+          "tokens_m": 16.38,
+          "epochs": 5.37,
+          "val_loss": 5.587726,
+          "train_loss": 5.1092
+        },
+        {
+          "step": 1100,
+          "tokens_m": 18.02,
+          "epochs": 5.91,
+          "val_loss": 5.534237,
+          "train_loss": 5.0186
+        },
+        {
+          "step": 1200,
+          "tokens_m": 19.66,
+          "epochs": 6.45,
+          "val_loss": 5.502779,
+          "train_loss": 4.9402
+        },
+        {
+          "step": 1300,
+          "tokens_m": 21.3,
+          "epochs": 6.98,
+          "val_loss": 5.459292,
+          "train_loss": 4.843
+        },
+        {
+          "step": 1400,
+          "tokens_m": 22.94,
+          "epochs": 7.52,
+          "val_loss": 5.443141,
+          "train_loss": 4.78
+        },
+        {
+          "step": 1500,
+          "tokens_m": 24.58,
+          "epochs": 8.06,
+          "val_loss": 5.406543,
+          "train_loss": 4.7198
+        },
+        {
+          "step": 1600,
+          "tokens_m": 26.21,
+          "epochs": 8.6,
+          "val_loss": 5.385046,
+          "train_loss": 4.6597
+        },
+        {
+          "step": 1700,
+          "tokens_m": 27.85,
+          "epochs": 9.13,
+          "val_loss": 5.373116,
+          "train_loss": 4.5924
+        },
+        {
+          "step": 1800,
+          "tokens_m": 29.49,
+          "epochs": 9.67,
+          "val_loss": 5.352724,
+          "train_loss": 4.5379
+        },
+        {
+          "step": 1900,
+          "tokens_m": 31.13,
+          "epochs": 10.21,
+          "val_loss": 5.341115,
+          "train_loss": 4.4941
+        },
+        {
+          "step": 2000,
+          "tokens_m": 32.77,
+          "epochs": 10.74,
+          "val_loss": 5.326094,
+          "train_loss": 4.4401
+        },
+        {
+          "step": 2100,
+          "tokens_m": 34.41,
+          "epochs": 11.28,
+          "val_loss": 5.319979,
+          "train_loss": 4.4191
+        },
+        {
+          "step": 2200,
+          "tokens_m": 36.04,
+          "epochs": 11.82,
+          "val_loss": 5.307004,
+          "train_loss": 4.3558
+        },
+        {
+          "step": 2300,
+          "tokens_m": 37.68,
+          "epochs": 12.36,
+          "val_loss": 5.292655,
+          "train_loss": 4.3383
+        },
+        {
+          "step": 2400,
+          "tokens_m": 39.32,
+          "epochs": 12.89,
+          "val_loss": 5.296422,
+          "train_loss": 4.3139
+        },
+        {
+          "step": 2500,
+          "tokens_m": 40.96,
+          "epochs": 13.43,
+          "val_loss": 5.285037,
+          "train_loss": 4.283
+        },
+        {
+          "step": 2600,
+          "tokens_m": 42.6,
+          "epochs": 13.97,
+          "val_loss": 5.280337,
+          "train_loss": 4.2579
+        },
+        {
+          "step": 2700,
+          "tokens_m": 44.24,
+          "epochs": 14.51,
+          "val_loss": 5.276206,
+          "train_loss": 4.2429
+        },
+        {
+          "step": 2800,
+          "tokens_m": 45.88,
+          "epochs": 15.04,
+          "val_loss": 5.267693,
+          "train_loss": 4.2247
+        },
+        {
+          "step": 2900,
+          "tokens_m": 47.51,
+          "epochs": 15.58,
+          "val_loss": 5.267374,
+          "train_loss": 4.2134
+        },
+        {
+          "step": 3000,
+          "tokens_m": 49.15,
+          "epochs": 16.12,
+          "val_loss": 5.267951,
+          "train_loss": 4.2037
+        },
+        {
+          "step": 3052,
+          "tokens_m": 50.0,
+          "epochs": 16.4,
+          "val_loss": 5.264422,
+          "train_loss": 4.1792
         }
       ]
     },

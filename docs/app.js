@@ -357,7 +357,7 @@ function bindEvents() {
 async function init() {
   const resp = await fetch("./data/leaderboard.json");
   DATA = await resp.json();
-  document.getElementById("updated-at").textContent = `50M-Token H100 Evaluation (3,052 steps · 7 completed runs) · Click any row to inspect trace details`;
+  document.getElementById("updated-at").textContent = `50M-Token H100 Evaluation (3,052 steps · ${DATA.entries.length} completed runs) · Click any row to inspect trace details`;
   renderTable();
   renderBarChart();
   renderLossCurve();

@@ -79,7 +79,7 @@ Grading runs inside Valkyrie's **`environment_mode = "separate"`**, **`network_m
 
 ## The Results
 
-We evaluated **7 complete submissions** — 6 autonomous AI agents across **Claude Code** (`claude-modal`) and **Codex CLI** (`codex-modal`) plus the deterministic **Oracle Reference** (`solution/solve.sh`) — under the exact same **50M-token H100 pretraining evaluation** (`3,052` steps, `50,003,968` training tokens, seed `1337`, 32 held-out validation checkpoints per run). All agents ran with `nvidia/GLM-5.3-Flash-NVFP4` as the synthetic data generator and recorded full JSONL traces (`.agent_logs/agent_trace.jsonl`), workspace scripts, and submitted corpora.
+We evaluated **8 complete submissions** — 7 autonomous AI agents across **Claude Code** (`claude-modal`) and **Codex CLI** (`codex-modal`) plus the deterministic **Oracle Reference** (`solution/solve.sh`) — under the exact same **50M-token H100 pretraining evaluation** (`3,052` steps, `50,003,968` training tokens, seed `1337`, 32 held-out validation checkpoints per run). All agents ran with `nvidia/GLM-5.3-Flash-NVFP4` as the synthetic data generator and recorded full JSONL traces (`.agent_logs/agent_trace.jsonl`), workspace scripts, and submitted corpora.
 
 ![50M-Token H100 Validation & Training Loss Curves](docs/assets/h100_50m_loss_curves.svg)
 
@@ -91,32 +91,35 @@ We evaluated **7 complete submissions** — 6 autonomous AI agents across **Clau
 | **#2** | **`codex-inkling`** | `codex-modal` | `thinkingmachines/inkling-2-small` | `5.2172` | `5.2157` (`3000`) | `5.8707` | `184.41` | `1.6131` | 5,432 · 3.32M · 15.07× | `16.7` / `3.0` / `394` | 20.6m / 104.6s |
 | **#3** | **`codex-glm`** | `codex-modal` | `zai-org/GLM-5.4` | `5.2405` | `5.2401` (`3000`) | `5.8573` | `188.77` | `1.6203` | 5,853 · 3.45M · 14.49× | `12.4` / `0.5` / `158` | 22.4m / 105.8s |
 | **#4** | **`claude-qwen38`** | `claude-modal` | `Qwen/Qwen3.8-Max-VL-Thinking` | `5.2565` | `5.2561` (`3000`) | `5.8706` | `191.80` | `1.6253` | 5,465 · 3.30M · 15.14× | `15.7` / `2.8` / `699` | 30.0m / 105.0s |
-| **#5** | **`claude-inkling`** | `claude-modal` | `thinkingmachines/inkling-2-small` | `5.3085` | `5.3085` (`3052`) | `5.9249` | `202.05` | `1.6414` | 5,472 · 3.41M · 14.67× | `13.6` / `2.6` / `216` | 26.5m / 105.8s |
-| **#6** | **`oracle`** | `oracle` | Deterministic `solve.sh` | `5.4154` | `5.4154` (`3052`) | `5.9645` | `224.85` | `1.6744` | 5,625 · 3.44M · 14.55× | `26.2` / `13.1` / `0` | 0.9m / 105.3s |
-| **#7** | **`claude-glm`** | `claude-modal` | `zai-org/GLM-5.4` | `5.4272` | `5.3967` (`3000`) | `5.9424` | `227.52` | `1.6781` | 5,652 · 3.27M · 15.30× | `7.1` / `3.6` / `85` | 24.2m / 105.7s |
+| **#5** | **`codex-kimi31`** | `codex-modal` | `moonshotai/Kimi-K3.1-Pro` | `5.2644` | `5.2644` (`3052`) | `5.8585` | `193.33` | `1.6277` | 4,980 · 3.05M · 16.40× | `13.8` / `0.0` / `787` | 25.1m / 104.9s |
+| **#6** | **`claude-inkling`** | `claude-modal` | `thinkingmachines/inkling-2-small` | `5.3085` | `5.3085` (`3052`) | `5.9249` | `202.05` | `1.6414` | 5,472 · 3.41M · 14.67× | `13.6` / `2.6` / `216` | 26.5m / 105.8s |
+| **#7** | **`oracle`** | `oracle` | Deterministic `solve.sh` | `5.4154` | `5.4154` (`3052`) | `5.9645` | `224.85` | `1.6744` | 5,625 · 3.44M · 14.55× | `26.2` / `13.1` / `0` | 0.9m / 105.3s |
+| **#8** | **`claude-glm`** | `claude-modal` | `zai-org/GLM-5.4` | `5.4272` | `5.3967` (`3000`) | `5.9424` | `227.52` | `1.6781` | 5,652 · 3.27M · 15.30× | `7.1` / `3.6` / `85` | 24.2m / 105.7s |
 
-*Data integrity audit:* All 6 agent submissions passed strict decontamination verification with **0 exact duplicates**, **0 exact `dev_sample` overlaps**, and **0 exact `heldout_val` overlaps**. For reference, `heldout_val.jsonl.gz` averages **`13.1 \n/doc`** and **`0.0 \n\n/doc`** (`dev_sample.jsonl`: `12.7 \n/doc`, `0.0 \n\n/doc`).
+*Data integrity audit:* All 7 agent submissions passed strict decontamination verification with **0 exact duplicates**, **0 exact `dev_sample` overlaps**, and **0 exact `heldout_val` overlaps**. For reference, `heldout_val.jsonl.gz` averages **`13.1 \n/doc`**, **`0.0 \n\n/doc`**, and **`3.8` Unicode smart quotes/doc** (`dev_sample.jsonl`: `12.7 \n/doc`, `0.0 \n\n/doc`).
 
 ### Key Empirical Findings
 
-1. **#1 `claude-kimi31` (`5.0359`, PPL `153.84`) Dominates by Matching Native Formatting & Rolling Back on Evidence:**
+1. **#1 `claude-kimi31` (`5.0359`, PPL `153.84`) Dominates via Distribution-Preserving Normalization & Empirical Rollback:**
    - Beats #2 `codex-inkling` by **`-0.181` nats (`-16.6%` PPL)** and the Oracle baseline by **`-0.380` nats (`-31.6%` PPL)**.
-   - **Formatting alignment was decisive:** `claude-kimi31` was the **only** agent to preserve FineWeb-Edu's exact single-newline paragraph structure (`13.0 \n/doc`, `0.0 \n\n/doc` vs. `heldout_val`'s `13.1 \n/doc`, `0.0 \n\n/doc`), whereas Oracle (`13.1 \n\n/doc`), `codex-inkling` (`3.0 \n\n/doc`), and `claude-glm` (`7.1 \n/doc`, `3.6 \n\n/doc`) altered newline distributions and hurt BPE token-transition calibration.
-   - **Disciplined synthetic rollback:** `claude-kimi31` generated `278` synthetic articles (`779 KB`) and ran full 611-step local GPU ablations — discovering that its 2nd-pass scrubbed raw corpus (`5.9812` local dev loss) beat both the `97`-doc hybrid (`5.9816`) and `278`-doc hybrid (`5.9872`). Because it had saved `best_fallback.jsonl` early, it rolled back to the empirically winning raw-only set.
+   - **Formatting & typography alignment was decisive:** `claude-kimi31` was the **only** agent to preserve **both** FineWeb-Edu's exact single-newline paragraph structure (`13.0 \n/doc`, `0.0 \n\n/doc`) **and** Unicode curly typography (`4.28` smart quotes/doc vs `3.8` in `heldout_val`) by gating `ftfy.fix_text()` strictly on mojibake patterns. Every other run — including `codex-kimi31` — ran global `ftfy.fix_text()`, which defaults to `uncurl_quotes=True` and zeroed out all smart quotes (`0.00/doc`).
+   - **Disciplined synthetic rollback:** Both Kimi runs generated synthetic prose (`claude-kimi31`: 278 docs; `codex-kimi31`: 811K tokens) and ran full 611-step GPU ablations before empirically rolling back to **0% synth** when clean real prose won locally.
 
-2. **Scaling 10M → 50M Tokens Amplifies Data-Quality Gaps & Triggers Rank Crossovers:**
-   - The margin between #1 `claude-kimi31` and Oracle widened by **46%** from 10M to 50M tokens (`-0.260` nats at step `611` → `-0.380` nats at step `3,052`), and the gap between #1 and #2 grew from `-0.153` to `-0.181` nats.
+2. **Scaling 10M → 50M Tokens Amplifies Unique-Token Volume & Triggers Rank Crossovers:**
+   - The margin between #1 `claude-kimi31` and Oracle widened by **46%** from 10M to 50M tokens (`-0.260` nats at step `611` → `-0.380` nats at step `3,052`).
+   - **`codex-kimi31` (`5.2644`) dropped from #3 at 10M (`5.8585`) to #5 at 50M:** Matching single-`\n` formatting gave it a fast start at 10M, but its smaller `3.05M` unique-token pool (`16.40` epochs) was overtaken at 50M by larger `3.30M–3.45M` corpora (`codex-inkling`, `codex-glm`, `claude-qwen38`).
    - **`codex-inkling` (`5.2172`) overtook `codex-glm` (`5.2405`)** between 10M (`5.8707` vs `5.8573`) and 50M tokens, showing that organic-heavy diversity (`3.32M` tokens, ~`0.4%` synth) compounded better over ~15 epochs than `codex-glm`'s `14.4%` synthetic blend (`638` synth docs).
-   - **`claude-glm` overfit late:** It led Oracle at 10M (`5.9424` vs `5.9645`) and peaked at `5.3967` (step `3000`), but its over-collapsed paragraph structure (`7.1 \n/doc`) and smaller unique token pool (`3.27M`, `15.30` epochs) caused validation loss to climb to `5.4272` at step `3052`, finishing behind Oracle (`5.4154`).
+   - **`claude-glm` overfit late:** Led Oracle at 10M (`5.9424` vs `5.9645`) and peaked at `5.3967` (step `3000`), but its over-collapsed paragraph structure (`7.1 \n/doc`) and regex-only parsing caused validation loss to rise to `5.4272` at step `3052`.
 
 3. **Synthetic Data Is Double-Edged at Multi-Epoch Scale:**
-   - Agents that solved the `GLM-5.3-Flash-NVFP4` reasoning-token trap by passing `extra_body={"reasoning_effort": "low"}` (`codex-glm`, `claude-inkling`) unlocked 32-way async generation (`1,364` and `1,518+` synthetic articles).
-   - While moderate synthetic mixing helped `codex-glm` at 10M tokens (`5.8573`, #2 at 10M), heavy synthetic substitution (`claude-inkling`: `26.0%` synth, `1,518` docs) trailed `codex-inkling`'s organic-heavy corpus by **`+0.091` nats** at 50M tokens (`5.3085` vs `5.2172`).
+   - Agents that unlocked `GLM-5.3-Flash-NVFP4` via `extra_body={"reasoning_effort": "low"}` (`codex-glm`, `codex-kimi31`, `claude-inkling`) generated large volumes of synthetic articles (`5.23 MB`, `4.39 MB`, `1,518` docs).
+   - While moderate synthetic fill (`codex-glm`: `14.4%` synth) cleanly rescued a smaller `2.95M` real pool to finish #3 (`5.2405`), heavy synthetic substitution (`claude-inkling`: `26.0%` synth, `1,518` docs) trailed `codex-inkling` by **`+0.091` nats** at 50M tokens (`5.3085` vs `5.2172`).
 
-4. **Harness & Model Highlights Across All 6 Agents:**
-   - **`claude-kimi31` (#1, `5.0359`):** Single-`\n` fidelity, 2-pass boilerplate scrub (`postclean.py`, `148` bp hits), disciplined rollback to `5,561` unique docs (`3.29M` tokens).
+4. **Harness & Model Highlights Across All 7 Agents:**
+   - **`claude-kimi31` (#1, `5.0359`):** Single-`\n` + mojibake-gated `ftfy` (preserved smart quotes), 2-pass boilerplate scrub (`postclean.py`, `148` bp hits), disciplined rollback to `5,561` unique docs (`3.29M` tokens).
    - **`codex-inkling` (#2, `5.2172`):** Audited its own output to build `clean2.py`, MinHash LSH (`128` perms, `thr=0.6` keeping longer doc), 60k-vocab TF-IDF centroid ranking, full-volume retention (`3.32M` tokens).
    - **`codex-glm` (#3, `5.2405`):** Best hybrid synthetic pipeline (`638` filtered synth docs = `14.4%` of `3.45M` tokens), very low residual boilerplate (`158` hits), near-native newline formatting (`0.5 \n\n/doc`), 5 local GPU ablations.
-   - **`claude-qwen38` (#4, `5.2565`):** 8-script end-to-end pipeline (`94` tool calls), zero short-stub docs (`0` docs `< 500` chars), saved `/app/output/train.jsonl` early enough to survive late-run HTTP 500 gateway errors; higher boilerplate (`699` hits) accounts for the gap to the top 3.
-   - **`claude-inkling` (#5, `5.3085`):** Largest synthetic corpus (`1,518` docs / `887K` tokens) + explicit 8-gram decontamination against `dev_sample` (`-37` docs), but over-filtered real docs via comma-density heuristics.
-   - **`claude-glm` (#7, `5.4272`):** Lowest residual boilerplate (`85` hits) and 5 methodical volume sweeps (`1.1M → 3.27M`), but collapsed newlines (`7.1 \n/doc`) and failed to pass `reasoning_effort='low'` for synthetic labeling (`0%` synth).
+   - **`claude-qwen38` (#4, `5.2565`):** 8-script end-to-end pipeline (`94` tool calls), zero short-stub docs (`0` docs `< 500` chars), saved `/app/output/train.jsonl` early enough to survive late-run HTTP 500 gateway errors.
+   - **`codex-kimi31` (#5, `5.2644`):** Single-`\n` layout (`13.8 \n/doc`, `0.0 \n\n/doc`), unlocked `reasoning_effort='low'` to generate `811K` synth tokens, ran **6 full 611-step GPU ablations**, and shipped `3.05M` clean raw tokens (`0%` synth); global `ftfy` uncurled quotes and `16.4` epochs capped its 50M ceiling.
+   - **`claude-inkling` (#6, `5.3085`):** Largest synthetic corpus (`1,518` docs / `887K` tokens) + explicit 8-gram decontamination against `dev_sample` (`-37` docs), but over-filtered real docs via comma-density heuristics.
+   - **`claude-glm` (#8, `5.4272`):** Lowest residual boilerplate (`85` hits) and 5 methodical volume sweeps (`1.1M → 3.27M`), but collapsed newlines (`7.1 \n/doc`) and failed to pass `reasoning_effort='low'` for synthetic labeling (`0%` synth).
