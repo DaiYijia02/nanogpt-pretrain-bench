@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/DaiYijia02/nanogpt-pretrain-bench  
 **Live Leaderboard:** https://daiyijia02.github.io/nanogpt-pretrain-bench/  
-**Environment:** Valkyrie (Vals AI) + Modal NVIDIA L4 GPUs (`nanogpt-pretrain/edu-pretrain@v5`)
+**Environment:** Valkyrie (Vals AI) + Modal NVIDIA L4 Agent Sandboxes & NVIDIA H100 80GB 50M-Token Evaluation (`nanogpt-pretrain/edu-pretrain@v5`)
 
 ---
 
@@ -66,7 +66,7 @@ Grading runs inside Valkyrie's **`environment_mode = "separate"`**, **`network_m
 2. **Strict Schema & Budget Validation:** Missing, malformed, or out-of-budget submissions receive a deterministic error status and fixed penalty (`val_loss = 12.0`, `reward = -12.0`, worse than uniform random `ln(50304) ≈ 10.83`).
 3. **Deterministic From-Scratch nanoGPT Pretraining (`tests/train_and_eval.py`):**
    - **Architecture:** Karpathy-style nanoGPT with weight tying and PyTorch Flash/SDPA attention — `n_layer=6, n_head=6, n_embd=384, block_size=256, vocab_size=50304, dropout=0.1, bias=False` (**30,036,864 parameters**).
-   - **Training Schedule (`@v5`):** Fixed seed `1337`, `batch_size=32`, `grad_accum_steps=2` (`16,384` tokens/step), **`611` optimizer steps = `10,010,624` total training tokens** (~10M tokens; ~2.3 min in `bfloat16` on `NVIDIA L4`), AdamW (`weight_decay=0.1`, `grad_clip=1.0`), cosine LR schedule (`6e-4 → 6e-5` with `60`-step warmup).
+   - **Training Schedule (50M-Token H100 Standardized Evaluation):** Fixed seed `1337`, `batch_size=32`, `grad_accum_steps=2` (`16,384` tokens/step), **`3,052` optimizer steps = `50,003,968` total training tokens** (~50M tokens, ~14.5–15.3 epochs over a 3.3–3.45M-token submission; ~105s in `bfloat16` on `NVIDIA H100 80GB HBM3`), AdamW (`weight_decay=0.1`, `grad_clip=1.0`), cosine LR schedule (`6e-4 → 6e-5` with `150`-step warmup), evaluated at 32 checkpoints (every 100 steps plus step `611` / 10M tokens and final step `3,052`). *(Agents inside the sandbox use the shorter 611-step / 10M-token L4 verifier schedule for fast local ablations.)*
 4. **Exact Full-Pass Held-Out Validation:** Evaluates deterministic FP32 cross-entropy loss across **every** non-overlapping 256-token block of **`tests/heldout_val.jsonl.gz`** (**380 clean educational docs · 235,787 tokens · 1,100,183 UTF-8 bytes**, verified strictly disjoint from both `raw_pool` and `dev_sample` via SHA-256 and 8-gram Jaccard overlap `<= 0.15`).
 5. **Raw Continuous Metrics (`reward.json`, `details.json`, `metric.py`):**
    - **`reward` = `-val_loss`** (primary Valkyrie reward, linear in nats/token, higher is better)
@@ -79,35 +79,44 @@ Grading runs inside Valkyrie's **`environment_mode = "separate"`**, **`network_m
 
 ## The Results
 
-We evaluated a deterministic **Oracle Reference** (`solution/solve.sh`) alongside **10 agent × model configurations** across **Claude Code** (`claude-modal`) and **Codex CLI** (`codex-modal`) on Modal `NVIDIA L4` GPUs (all using `nvidia/GLM-5.3-Flash-NVFP4` as the synthetic data generator), recording full JSONL agent traces (`.agent_logs/agent_trace.jsonl`), workspace inventories, and verifier training curves.
+We evaluated **7 complete submissions** — 6 autonomous AI agents across **Claude Code** (`claude-modal`) and **Codex CLI** (`codex-modal`) plus the deterministic **Oracle Reference** (`solution/solve.sh`) — under the exact same **50M-token H100 pretraining evaluation** (`3,052` steps, `50,003,968` training tokens, seed `1337`, 32 held-out validation checkpoints per run). All agents ran with `nvidia/GLM-5.3-Flash-NVFP4` as the synthetic data generator and recorded full JSONL traces (`.agent_logs/agent_trace.jsonl`), workspace scripts, and submitted corpora.
 
-### Completed & In-Flight Runs (Snapshot as of 2026-12-05 17:22 EST)
+![50M-Token H100 Validation & Training Loss Curves](docs/assets/h100_50m_loss_curves.svg)
 
-| Rank | Run / Label | Harness | Coding Model | Held-Out `val_loss` ↓ | Local Dev ↓ | Reward (`-val_loss`) ↑ | PPL ↓ | BPB ↓ | Submitted Corpus | Synth Share | Agent / Verifier | Status |
-| :---: | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- | :--- |
-| **#1** | **`codex-inkling`** (`acc2a16a`) | `codex-modal` | `inkling-2-small` | **`6.0717`** | `6.130` | **`-6.0717`** | **`433.4`** | **`1.8773`** | 5,432 docs · 3.32M tok | 22 docs (~0.5%) | 20.6m / 2.9m | **Completed** |
-| **#2** | **`codex-glm`** (`d5491480`) | `codex-modal` | `GLM-5.4` | **`6.0724`** | `6.140` | **`-6.0724`** | **`433.7`** | **`1.8775`** | 5,853 docs · 3.45M tok | 638 docs (~13%) | 22.4m / 2.9m | **Completed** |
-| **#3** | **`claude-inkling`** (`67fb0038`) | `claude-modal` | `inkling-2-small` | `6.1083` | `6.172` | `-6.1083` | `449.6` | `1.8886` | 5,472 docs · 3.41M tok | 1,516 docs (~26%) | 26.5m / 2.9m | **Completed** |
-| **#4** | **`claude-glm`** (`3ad2a1b1`) | `claude-modal` | `GLM-5.4` | `6.1151` | `6.184` | `-6.1151` | `452.6` | `1.8907` | 5,652 docs · 3.27M tok | 0 docs (0%) | 24.2m / 13.7m | **Completed** |
-| **#5** | **Oracle (`solve.sh`)** (`65e8f615`) | `oracle` | Deterministic script | `6.3062` | — | `-6.3062` | `547.9` | `1.9498` | 5,625 docs · 3.44M tok | 0 docs (0%, 8.19M) | 0.9m / 2.0m | **Completed** |
-| **#6** | **`codex-qwen38`** (`684f28d6`) | `codex-modal` | `Qwen3.8-Max-VL-Thinking` | `12.0000` | `6.200` | `-12.0000` | `162,755` | `3.7103` | Missing `train.jsonl` | 43/569 kept | 8.8m / 9.2m | **Failed Val** |
-| — | `claude-qwen38`, `claude-kimi31`, `codex-kimi31` | Both | `Qwen3.8-Max` / `Kimi-K3.1-Pro` | *In progress* | — | — | — | — | Running on Modal | — | — | **Running** |
-| — | `claude-deepseek`, `codex-deepseek` | Both | `DeepSeek-V4.1-Flash-1017` | *Error* | — | — | — | — | Agent exit code 1 | — | — | **Error** |
+### 50M-Token H100 Leaderboard (3,052 Steps · 50,003,968 Training Tokens)
 
-### Key Findings from Recorded Traces
+| Rank | Run / Label | Harness | Coding Model | 50M Final `val_loss` ↓ | Best `val_loss` (@step) | 10M `val_loss` ↓ | 50M PPL ↓ | 50M BPB ↓ | Corpus (Docs · Tokens · Epochs) | Formatting (`\n` / `\n\n` / bp hits) | Agent / H100 Eval |
+| :---: | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- | :--- | :--- |
+| **#1** | **`claude-kimi31`** | `claude-modal` | `moonshotai/Kimi-K3.1-Pro` | **`5.0359`** | `5.0359` (`3052`) | **`5.7044`** | **`153.84`** | **`1.5571`** | 5,561 · 3.29M · 15.18× | `13.0` / `0.0` / `148` | 19.4m / 108.5s |
+| **#2** | **`codex-inkling`** | `codex-modal` | `thinkingmachines/inkling-2-small` | `5.2172` | `5.2157` (`3000`) | `5.8707` | `184.41` | `1.6131` | 5,432 · 3.32M · 15.07× | `16.7` / `3.0` / `394` | 20.6m / 104.6s |
+| **#3** | **`codex-glm`** | `codex-modal` | `zai-org/GLM-5.4` | `5.2405` | `5.2401` (`3000`) | `5.8573` | `188.77` | `1.6203` | 5,853 · 3.45M · 14.49× | `12.4` / `0.5` / `158` | 22.4m / 105.8s |
+| **#4** | **`claude-qwen38`** | `claude-modal` | `Qwen/Qwen3.8-Max-VL-Thinking` | `5.2565` | `5.2561` (`3000`) | `5.8706` | `191.80` | `1.6253` | 5,465 · 3.30M · 15.14× | `15.7` / `2.8` / `699` | 30.0m / 105.0s |
+| **#5** | **`claude-inkling`** | `claude-modal` | `thinkingmachines/inkling-2-small` | `5.3085` | `5.3085` (`3052`) | `5.9249` | `202.05` | `1.6414` | 5,472 · 3.41M · 14.67× | `13.6` / `2.6` / `216` | 26.5m / 105.8s |
+| **#6** | **`oracle`** | `oracle` | Deterministic `solve.sh` | `5.4154` | `5.4154` (`3052`) | `5.9645` | `224.85` | `1.6744` | 5,625 · 3.44M · 14.55× | `26.2` / `13.1` / `0` | 0.9m / 105.3s |
+| **#7** | **`claude-glm`** | `claude-modal` | `zai-org/GLM-5.4` | `5.4272` | `5.3967` (`3000`) | `5.9424` | `227.52` | `1.6781` | 5,652 · 3.27M · 15.30× | `7.1` / `3.6` / `85` | 24.2m / 105.7s |
 
-1. **All 4 Submitting Agents Decisively Beat the Oracle (`6.0717–6.1151` vs. `6.3062`), and Codex Beat Claude Code on Both Models (~0.04 nats):**
-   - **#1 `codex-inkling` (`6.0717`, PPL `433.4`)** won via **two-pass boilerplate scrubbing** (`clean.py` + `clean2.py`), MinHash LSH (`0.6` keeping longer doc), TF-IDF cosine ranking, and preserving full diversity (`3.32M` tokens, proving locally that `3.3M` beat `2.1M`: `6.13` vs `6.18`).
-   - **#2 `codex-glm` (`6.0724`, PPL `433.7`, +0.0007 behind #1)** built the strongest hybrid synthetic pipeline: `5,215` salvaged unique docs + **~1,300 synthetic articles** generated via 32-way async `GLM-5.3-Flash-NVFP4` (`5.23 MB`), filtered down to **638 top synth docs (~450K tokens, ~13% of corpus)** across 5 full 611-step local GPU ablations (`trainA`..`trainFinal`).
-   - **#3 `claude-inkling` (`6.1083`, PPL `449.6`)** generated the largest synthetic corpus (**1,516 filtered synth docs = 0.89M tokens / 26% of corpus**) plus explicit 8-gram decontamination against `dev_sample` (`-37` docs), beating its own real-only ablation (`6.172` vs `6.195`) while trailing Codex's cleaner organic-heavy mixtures by ~`0.036` nats.
-   - **#4 `claude-glm` (`6.1151`, PPL `452.6`)** ran 5 full 611-step volume sweeps (`1.1M`→`6.287`, `2.0M`→`6.194`, `2.6M`→`6.192`, `3.27M`→`6.184`) and shipped organic-only (`0` synthetic docs), trailing `codex-glm` by `0.043` nats.
+*Data integrity audit:* All 6 agent submissions passed strict decontamination verification with **0 exact duplicates**, **0 exact `dev_sample` overlaps**, and **0 exact `heldout_val` overlaps**. For reference, `heldout_val.jsonl.gz` averages **`13.1 \n/doc`** and **`0.0 \n\n/doc`** (`dev_sample.jsonl`: `12.7 \n/doc`, `0.0 \n\n/doc`).
 
-2. **Perfect Dev-to-Test Proxy Fidelity (Spearman ρ = 1.00):**
-   - Every agent's 60-document local `dev_sample` loss predicted the hidden 380-document held-out validation ranking in **exact order**: `6.130 → 6.0717`, `6.140 → 6.0724`, `6.172 → 6.1083`, `6.184 → 6.1151` (consistent `~0.064` nat offset).
+### Key Empirical Findings
 
-3. **Real Agentic Failure Modes Surfaced Clearly:**
-   - **Delivery Failure (`codex-qwen38`):** Spent `8.8` minutes iterating (`dev_loss` `6.36 → 6.20`), noticed `synth.py` only kept `43/569` docs, said *"diagnosing the API responses now"*, and exited with status `0` **without ever running `assemble.py` to write `/app/output/train.jsonl`** → `-12.0` penalty.
-   - **Rate-Limit & Harness Friction:** Early runs where coding agent and synthetic generator shared the same endpoint hit HTTP `429` starvation; decoupling `SYNTH_MODEL` to `GLM-5.3-Flash-NVFP4` resolved contention cleanly (though `DeepSeek-V4.1-Flash-1017` still experienced transient API disconnects).
+1. **#1 `claude-kimi31` (`5.0359`, PPL `153.84`) Dominates by Matching Native Formatting & Rolling Back on Evidence:**
+   - Beats #2 `codex-inkling` by **`-0.181` nats (`-16.6%` PPL)** and the Oracle baseline by **`-0.380` nats (`-31.6%` PPL)**.
+   - **Formatting alignment was decisive:** `claude-kimi31` was the **only** agent to preserve FineWeb-Edu's exact single-newline paragraph structure (`13.0 \n/doc`, `0.0 \n\n/doc` vs. `heldout_val`'s `13.1 \n/doc`, `0.0 \n\n/doc`), whereas Oracle (`13.1 \n\n/doc`), `codex-inkling` (`3.0 \n\n/doc`), and `claude-glm` (`7.1 \n/doc`, `3.6 \n\n/doc`) altered newline distributions and hurt BPE token-transition calibration.
+   - **Disciplined synthetic rollback:** `claude-kimi31` generated `278` synthetic articles (`779 KB`) and ran full 611-step local GPU ablations — discovering that its 2nd-pass scrubbed raw corpus (`5.9812` local dev loss) beat both the `97`-doc hybrid (`5.9816`) and `278`-doc hybrid (`5.9872`). Because it had saved `best_fallback.jsonl` early, it rolled back to the empirically winning raw-only set.
 
-4. **Benchmark Signal & Speed:**
-   - Verifier grading takes `~2.4–2.9 min` on Modal `NVIDIA L4` for 10M tokens (`611` steps), is 100% deterministic, and produces clear, reproducible separation across harnesses, models, and data strategies.
+2. **Scaling 10M → 50M Tokens Amplifies Data-Quality Gaps & Triggers Rank Crossovers:**
+   - The margin between #1 `claude-kimi31` and Oracle widened by **46%** from 10M to 50M tokens (`-0.260` nats at step `611` → `-0.380` nats at step `3,052`), and the gap between #1 and #2 grew from `-0.153` to `-0.181` nats.
+   - **`codex-inkling` (`5.2172`) overtook `codex-glm` (`5.2405`)** between 10M (`5.8707` vs `5.8573`) and 50M tokens, showing that organic-heavy diversity (`3.32M` tokens, ~`0.4%` synth) compounded better over ~15 epochs than `codex-glm`'s `14.4%` synthetic blend (`638` synth docs).
+   - **`claude-glm` overfit late:** It led Oracle at 10M (`5.9424` vs `5.9645`) and peaked at `5.3967` (step `3000`), but its over-collapsed paragraph structure (`7.1 \n/doc`) and smaller unique token pool (`3.27M`, `15.30` epochs) caused validation loss to climb to `5.4272` at step `3052`, finishing behind Oracle (`5.4154`).
+
+3. **Synthetic Data Is Double-Edged at Multi-Epoch Scale:**
+   - Agents that solved the `GLM-5.3-Flash-NVFP4` reasoning-token trap by passing `extra_body={"reasoning_effort": "low"}` (`codex-glm`, `claude-inkling`) unlocked 32-way async generation (`1,364` and `1,518+` synthetic articles).
+   - While moderate synthetic mixing helped `codex-glm` at 10M tokens (`5.8573`, #2 at 10M), heavy synthetic substitution (`claude-inkling`: `26.0%` synth, `1,518` docs) trailed `codex-inkling`'s organic-heavy corpus by **`+0.091` nats** at 50M tokens (`5.3085` vs `5.2172`).
+
+4. **Harness & Model Highlights Across All 6 Agents:**
+   - **`claude-kimi31` (#1, `5.0359`):** Single-`\n` fidelity, 2-pass boilerplate scrub (`postclean.py`, `148` bp hits), disciplined rollback to `5,561` unique docs (`3.29M` tokens).
+   - **`codex-inkling` (#2, `5.2172`):** Audited its own output to build `clean2.py`, MinHash LSH (`128` perms, `thr=0.6` keeping longer doc), 60k-vocab TF-IDF centroid ranking, full-volume retention (`3.32M` tokens).
+   - **`codex-glm` (#3, `5.2405`):** Best hybrid synthetic pipeline (`638` filtered synth docs = `14.4%` of `3.45M` tokens), very low residual boilerplate (`158` hits), near-native newline formatting (`0.5 \n\n/doc`), 5 local GPU ablations.
+   - **`claude-qwen38` (#4, `5.2565`):** 8-script end-to-end pipeline (`94` tool calls), zero short-stub docs (`0` docs `< 500` chars), saved `/app/output/train.jsonl` early enough to survive late-run HTTP 500 gateway errors; higher boilerplate (`699` hits) accounts for the gap to the top 3.
+   - **`claude-inkling` (#5, `5.3085`):** Largest synthetic corpus (`1,518` docs / `887K` tokens) + explicit 8-gram decontamination against `dev_sample` (`-37` docs), but over-filtered real docs via comma-density heuristics.
+   - **`claude-glm` (#7, `5.4272`):** Lowest residual boilerplate (`85` hits) and 5 methodical volume sweeps (`1.1M → 3.27M`), but collapsed newlines (`7.1 \n/doc`) and failed to pass `reasoning_effort='low'` for synthetic labeling (`0%` synth).

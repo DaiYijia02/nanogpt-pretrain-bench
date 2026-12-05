@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nanoGPT-Pretrain-Bench — LLM Pretraining Data Engineering Benchmark</title>
-  <meta name="description" content="A Valkyrie + Modal GPU benchmark evaluating AI agents on curating, salvaging, deduplicating, and synthesizing an optimal pretraining dataset for nanoGPT." />
+  <title>nanoGPT-Pretrain-Bench — 50M-Token LLM Pretraining Data Benchmark</title>
+  <meta name="description" content="A Valkyrie + Modal GPU benchmark evaluating AI agents on curating, salvaging, deduplicating, and synthesizing an optimal pretraining dataset for nanoGPT, graded at 50M training tokens on NVIDIA H100." />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -16,8 +16,9 @@
       </div>
       <nav class="nav-links">
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#deep-dives-sec">Run Deep-Dives</a>
+        <a href="#curves">50M Curves</a>
         <a href="#findings">Key Findings</a>
+        <a href="#deep-dives-sec">Run Deep-Dives</a>
         <a href="#corpus">Corpus</a>
         <a href="#reproduce">Reproduce</a>
         <a class="btn-gh" href="https://github.com/DaiYijia02/nanogpt-pretrain-bench" target="_blank" rel="noopener">GitHub Repo</a>
@@ -28,20 +29,20 @@
   <main class="container">
     <!-- Hero -->
     <section class="hero" style="border-top:none;">
-      <div class="eyebrow">Valkyrie (Vals AI) · Modal NVIDIA L4 · Harbor Standard</div>
+      <div class="eyebrow">Valkyrie (Vals AI) · Modal NVIDIA H100 80GB · 50M Training Tokens</div>
       <h1>Can AI Agents Engineer Optimal <span>Pretraining Data</span> for nanoGPT?</h1>
       <p class="hero-sub">
         Agents receive a noisy 8,597-document crawl pool, a 60-document dev reference sample, and an OpenAI-compatible
-        synthetic-data LLM API (<code>GLM-5.3-Flash-NVFP4</code>) inside a restricted sandbox. Their curated/synthesized
-        <code>train.jsonl</code> (&le; 3.5M tokens) trains a deterministic 30M-parameter nanoGPT from scratch in an isolated,
-        air-gapped GPU verifier and is scored directly on hidden held-out educational prose cross-entropy loss.
+        synthetic-data LLM API (<code>GLM-5.3-Flash-NVFP4</code>) inside a restricted sandbox. Every agent's curated/synthesized
+        <code>train.jsonl</code> (&le; 3.5M tokens) is trained from scratch on a deterministic 30M-parameter nanoGPT for
+        <strong>50M training tokens</strong> (3,052 steps on H100) and evaluated directly on 380 hidden held-out educational articles.
       </p>
 
       <div class="hero-metrics">
         <div class="stat-card">
-          <div class="stat-label">Best Held-Out Loss</div>
-          <div class="stat-val" style="color:var(--green);">6.0717</div>
-          <div class="stat-sub">Codex + Inkling-2-Small (PPL 433.4)</div>
+          <div class="stat-label">#1 Held-Out Loss (50M)</div>
+          <div class="stat-val" style="color:var(--green);">5.0359</div>
+          <div class="stat-sub">Claude Code + Kimi K3.1 Pro (PPL 153.8)</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Target Model</div>
@@ -50,8 +51,8 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">Training Budget</div>
-          <div class="stat-val">10.0M tok</div>
-          <div class="stat-sub">611 steps &times; 16,384 tok/step on L4</div>
+          <div class="stat-val">50.0M tok</div>
+          <div class="stat-sub">3,052 steps &times; 16,384 tok/step on H100</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Hidden Val Set</div>
@@ -59,9 +60,9 @@
           <div class="stat-sub">235,787 tokens · exact full-pass NLL</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Dev/Test Fidelity</div>
-          <div class="stat-val">&rho; = 1.00</div>
-          <div class="stat-sub">Perfect rank correlation across 4 runs</div>
+          <div class="stat-label">Oracle Margin</div>
+          <div class="stat-val" style="color:var(--accent);">-0.380</div>
+          <div class="stat-sub">nats better than Oracle (5.036 vs 5.415)</div>
         </div>
       </div>
     </section>
@@ -70,16 +71,14 @@
     <section id="leaderboard">
       <div class="section-head">
         <div>
-          <h2>Leaderboard</h2>
-          <p id="updated-at">Loading benchmark results...</p>
+          <h2>50M-Token Leaderboard</h2>
+          <p id="updated-at">Loading 50M H100 benchmark results...</p>
         </div>
         <div class="controls">
-          <button class="pill active" data-filter="all">All Runs</button>
-          <button class="pill" data-filter="completed">Completed</button>
-          <button class="pill" data-filter="running">Running</button>
-          <button class="pill" data-filter="claude-modal">Claude Code</button>
-          <button class="pill" data-filter="codex-modal">Codex</button>
-          <button class="pill" data-filter="oracle">Oracle</button>
+          <button class="pill active" data-filter="all">All 50M Runs (7)</button>
+          <button class="pill" data-filter="claude-modal">Claude Code (4)</button>
+          <button class="pill" data-filter="codex-modal">Codex (2)</button>
+          <button class="pill" data-filter="oracle">Oracle (1)</button>
         </div>
       </div>
 
@@ -91,13 +90,12 @@
               <th data-sort="label">Run</th>
               <th data-sort="harness">Harness</th>
               <th data-sort="main_model">Coding Model</th>
-              <th data-sort="val_loss">Held-Out Loss &darr;</th>
-              <th data-sort="local_dev_loss">Local Dev &darr;</th>
-              <th data-sort="perplexity">PPL &darr;</th>
-              <th data-sort="bits_per_byte">BPB &darr;</th>
-              <th data-sort="train_tokens">Tokens</th>
+              <th data-sort="val_loss">50M Val Loss &darr;</th>
+              <th data-sort="val_loss_10m">10M Val Loss &darr;</th>
+              <th data-sort="perplexity">50M PPL &darr;</th>
+              <th data-sort="bits_per_byte">50M BPB &darr;</th>
+              <th data-sort="train_tokens">Corpus (Epochs)</th>
               <th data-sort="agent_sec">Agent Time</th>
-              <th data-sort="status">Status</th>
             </tr>
           </thead>
           <tbody id="lb-body"></tbody>
@@ -105,11 +103,35 @@
       </div>
 
       <div id="run-detail" class="detail-box" style="display:none;"></div>
+    </section>
 
-      <div class="grid-2" style="margin-top:18px;">
+    <!-- 50M Curves & Metric Comparison -->
+    <section id="curves">
+      <div class="section-head">
+        <div>
+          <h2>50M-Token Held-Out Validation Curves (NVIDIA H100)</h2>
+          <p>Exact full-pass cross-entropy over all 235,787 held-out tokens logged every 100 steps (+ step 611 / 10M tokens) through 50.0M tokens.</p>
+        </div>
+        <div class="controls">
+          <button class="pill active" data-curve="val_loss">Held-Out Val Loss</button>
+          <button class="pill" data-curve="train_loss">Training Loss (avg)</button>
+          <a class="pill" href="./assets/h100_50m_loss_curves.svg" target="_blank" rel="noopener">Full SVG Plot &nearr;</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Loss Trajectory (0M &rarr; 50M Training Tokens)</h3>
+          <p style="margin:-4px 0 10px;font-size:12.5px;color:var(--muted);">
+            Hover any marker for exact step/token loss. Dashed gray line = Oracle baseline; vertical dashed line = 10M-token mark.
+          </p>
+          <svg id="loss-svg" viewBox="0 0 640 290" width="100%" height="290"></svg>
+          <div id="curve-legend" class="curve-legend"></div>
+        </div>
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h3 style="margin:0;">Held-Out Metric Comparison</h3>
+            <h3 style="margin:0;">Final 50M Metric Comparison</h3>
             <div class="controls">
               <button class="pill active" data-metric="val_loss">Val Loss</button>
               <button class="pill" data-metric="perplexity">PPL</button>
@@ -119,15 +141,6 @@
           <div id="chart-metric-label" style="font-size:12px;color:var(--muted);margin-bottom:14px;"></div>
           <div id="bar-chart"></div>
         </div>
-
-        <div class="card">
-          <h3>Verifier Training Loss Curves</h3>
-          <p style="margin:-6px 0 10px;font-size:12.5px;color:var(--muted);">
-            Deterministic nanoGPT training cross-entropy over 611 optimizer steps (seed 1337, bfloat16 on NVIDIA L4; dashed = 500-step Oracle).
-          </p>
-          <svg id="loss-svg" viewBox="0 0 540 220" width="100%" height="220"></svg>
-          <div id="curve-legend" class="curve-legend"></div>
-        </div>
       </div>
     </section>
 
@@ -135,38 +148,40 @@
     <section id="findings">
       <div class="section-head">
         <div>
-          <h2>Key Empirical Findings</h2>
-          <p>Patterns observed across recorded agent traces (<code>agent_trace.jsonl</code>), local GPU ablations, and isolated held-out evaluations.</p>
+          <h2>Key Empirical Findings (50M Tokens)</h2>
+          <p>Why <code>claude-kimi31</code> won by -0.181 nats, and what separated all 7 pipelines across 15 training epochs.</p>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="insight-card">
-          <div class="insight-kicker">01 · Harness Effect</div>
-          <h4>Codex Beat Claude Code on Both Models (~0.04 nats)</h4>
+          <div class="insight-kicker">01 · Formatting Alignment Is Massive</div>
+          <h4>Kimi K3.1 Pro Matched Native Single-<code>\n</code> Prose (<code>5.0359</code>)</h4>
           <p>
-            On <strong>Inkling-2-Small</strong> (<code>6.0717</code> vs <code>6.1083</code>) and <strong>GLM-5.4</strong>
-            (<code>6.0724</code> vs <code>6.1151</code>), Codex consistently outperformed Claude Code by ~0.04 nats —
-            driven by cleaner two-pass boilerplate scrubbing, tighter dedup, and faster iterative ablation cycles.
+            <code>heldout_val</code> averages <strong>13.1 <code>\n</code>/doc and 0.0 <code>\n\n</code>/doc</strong>.
+            Only <code>claude-kimi31</code> preserved exact single-newline formatting (<code>13.0 \n</code>, <code>0.0 \n\n</code>)
+            alongside 2nd-pass boilerplate scrubbing and empirical rollback — beating #2 by <strong>-0.181 nats</strong>
+            (-16.6% PPL) and Oracle (<code>13.1 \n\n/doc</code>) by <strong>-0.380 nats</strong> (-31.6% PPL).
           </p>
         </div>
         <div class="insight-card">
-          <div class="insight-kicker">02 · Proxy Fidelity</div>
-          <h4>Perfect Rank Correlation (Spearman &rho; = 1.00)</h4>
+          <div class="insight-kicker">02 · 10M &rarr; 50M Scaling Dynamics</div>
+          <h4>Gaps Widen &amp; Clean Organic Overtakes at 15 Epochs</h4>
           <p>
-            Every agent's 60-doc local <code>dev_sample</code> loss predicted the hidden 380-doc held-out ranking in exact order:
-            <code>6.13 &rarr; 6.0717</code>, <code>6.140 &rarr; 6.0724</code>, <code>6.172 &rarr; 6.1083</code>,
-            <code>6.184 &rarr; 6.1151</code> (consistent ~0.064 nat offset).
+            Every run improved ~0.55–0.67 nats from 10M &rarr; 50M tokens, while #1 vs. Oracle widened from -0.260 to
+            <strong>-0.380 nats</strong>. <code>codex-glm</code> led <code>codex-inkling</code> at 10M (<code>5.857</code>
+            vs <code>5.871</code>), but <code>codex-inkling</code> overtook by 50M (<code>5.217</code> vs <code>5.241</code>).
+            Meanwhile <code>claude-glm</code> peaked at step 3000 (<code>5.397</code>) before edging up to <code>5.427</code>.
           </p>
         </div>
         <div class="insight-card">
-          <div class="insight-kicker">03 · Volume vs. Synthetic Mix</div>
-          <h4>Over-Filtering Hurts; Clean Organic + Moderate Synth Wins</h4>
+          <div class="insight-kicker">03 · Real Volume vs. Synthetic Share</div>
+          <h4>Discipline Beats Blind Synthetic Substitution</h4>
           <p>
-            Both <code>claude-glm</code> (<code>6.287</code> at 1.1M tok vs <code>6.184</code> at 3.27M tok) and
-            <code>codex-inkling</code> (<code>6.18</code> at 2.1M vs <code>6.13</code> at 3.3M) proved token diversity is critical
-            at 10M training tokens. Moderate synth (~13% in <code>codex-glm</code>) matched pure 2-pass organic, while heavy 26% synth
-            (<code>claude-inkling</code>) lagged slightly.
+            <code>claude-kimi31</code> generated 278 synthetic docs, tested both 97- and 278-doc hybrids on full GPU runs,
+            and rolled back to raw-only when it won locally (<code>5.9812</code>). <code>codex-glm</code>'s moderate 14.4%
+            synth mix (<code>5.241</code>) stayed competitive, whereas heavy 26% substitution (<code>claude-inkling</code>,
+            <code>5.309</code>) lagged organic-heavy corpora across 15 epochs.
           </p>
         </div>
       </div>
@@ -177,7 +192,7 @@
       <div class="section-head">
         <div>
           <h2>Agent Run Deep-Dives</h2>
-          <p>Detailed pipeline design, local GPU ablation tables, authored scripts, and trace takeaways from every completed agent run.</p>
+          <p>Detailed pipeline strategies, formatting alignment audits, local GPU ablation tables, and authored scripts for all 6 AI agents evaluated at 50M tokens.</p>
         </div>
       </div>
 
@@ -204,7 +219,7 @@
       <div class="section-head">
         <div>
           <h2>Architecture &amp; Anti-Cheating Guarantees</h2>
-          <p>Strict container and data isolation powered by Valkyrie's separate verifier mode on Modal GPUs.</p>
+          <p>Strict container and data isolation powered by Valkyrie's separate verifier mode + H100 50M-token re-evaluation.</p>
         </div>
       </div>
 
@@ -215,24 +230,24 @@
           <p>
             Agent runs with <code>network_mode = "allowlist"</code> permitting only Modal's Model API gateway
             (no HuggingFace or web access). Can inspect <code>dev_sample.jsonl</code> (60 docs), run local ablations
-            via <code>smoke_train.py</code>, and call <code>SYNTH_MODEL</code> for synthetic educational prose.
+            via <code>smoke_train.py</code>, and call <code>GLM-5.3-Flash-NVFP4</code> for synthetic prose.
           </p>
         </div>
         <div class="flow-step">
           <div class="step-num">Stage 02 · Artifact Boundary</div>
           <h4>Text-Only Submission Transfer</h4>
           <p>
-            Only <code>/app/output/train.jsonl</code> is transferred into the fresh verifier container. Validated for
-            UTF-8 JSONL schema, &le; 25 MB file size, and <code>100,000 &ndash; 3,500,000</code> GPT-2 BPE tokens.
+            Only <code>/app/output/train.jsonl</code> crosses into the verifier. Validated for UTF-8 JSONL schema,
+            &le; 25 MB file size, and <code>100,000 &ndash; 3,500,000</code> GPT-2 BPE tokens.
           </p>
         </div>
         <div class="flow-step">
-          <div class="step-num">Stage 03 · Air-Gapped Verifier</div>
+          <div class="step-num">Stage 03 · 50M H100 Verifier</div>
           <h4>Deterministic 30M nanoGPT Run</h4>
           <p>
-            Runs in <code>environment_mode = "separate"</code> with <code>network_mode = "no-network"</code> on an NVIDIA L4.
-            Trains 611 steps (10.01M token updates) from scratch with fixed seed 1337, then evaluates exact cross-entropy across
-            all 235,787 tokens of <code>heldout_val.jsonl.gz</code>.
+            Trained from scratch with fixed seed 1337 on Modal <code>NVIDIA H100 80GB</code> for <code>3,052</code> steps
+            (<strong>50,003,968 tokens</strong>, ~105s/run), evaluating exact full-pass cross-entropy on all 235,787
+            tokens of <code>heldout_val.jsonl.gz</code> every 100 steps.
           </p>
         </div>
         <div class="flow-step">
@@ -240,8 +255,8 @@
           <h4>Zero Overlap Partitioning</h4>
           <p>
             <code>heldout_val</code> (380 docs), <code>dev_sample</code> (60 docs), and <code>raw_pool</code> are strictly
-            disjoint by SHA-256 hash and 8-gram Jaccard overlap (&gt; 0.15 excluded). Copying <code>dev_sample</code>
-            into training degrades held-out loss.
+            disjoint by SHA-256 hash and 8-gram Jaccard overlap (&gt; 0.15 excluded). Audited across all submitted files:
+            0 exact duplicates and 0 dev/val leaks.
           </p>
         </div>
       </div>
@@ -282,9 +297,9 @@ valkyrie run start --agent oracle \
             <pre><code># Save Modal Proxy Token once in Valkyrie
 valkyrie secret set modal-proxy-token &lt; token.txt
 
-# Codex + Inkling-2-Small calling GLM 5.3 Flash (FP4)
-valkyrie run start --agent ./agents/codex-modal \
-  --model "&lt;INKLING_2_SMALL_ENDPOINT&gt;" \
+# Claude Code + Kimi K3.1 Pro calling GLM 5.3 Flash (FP4)
+valkyrie run start --agent ./agents/claude-modal \
+  --model "&lt;KIMI_K31_PRO_ENDPOINT&gt;" \
   -k synth_model "&lt;GLM_53_FLASH_FP4_ENDPOINT&gt;" \
   --dataset nanogpt-pretrain/edu-pretrain@v5 --provider modal
 
@@ -297,11 +312,13 @@ python3 watch_runs.py</code></pre>
   </main>
 
   <footer class="container">
-    <div>nanoGPT-Pretrain-Bench · Built for Valkyrie (Vals AI) &amp; Modal</div>
+    <div>nanoGPT-Pretrain-Bench · 50M-Token H100 Evaluation · Built for Valkyrie (Vals AI) &amp; Modal</div>
     <div>
       <a href="https://github.com/DaiYijia02/nanogpt-pretrain-bench" target="_blank" rel="noopener">Source on GitHub</a>
       &nbsp;&middot;&nbsp;
       <a href="./data/leaderboard.json" target="_blank" rel="noopener">leaderboard.json</a>
+      &nbsp;&middot;&nbsp;
+      <a href="./assets/h100_50m_loss_curves.svg" target="_blank" rel="noopener">h100_50m_loss_curves.svg</a>
     </div>
   </footer>
 
