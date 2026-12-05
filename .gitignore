@@ -13,6 +13,8 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Scratch / intermediate run downloads
+# Scratch / large downloaded run artifacts (keep runs/manifest.json)
 runs/*-attempt*/
+runs/*/outputs/
+runs/*-results.json
 *.zip

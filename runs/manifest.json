@@ -4,16 +4,16 @@
   "runs": [
     {
       "label": "claude-deepseek",
-      "run_id": "21d8c4c9-acf5-46c4-8fca-9d7289a07611",
+      "run_id": "bad0c576-0e0b-4323-808c-ad9101d43c82",
       "agent": "claude-modal",
       "main_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "main_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct",
-      "synth_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "synth_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct"
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
     },
     {
       "label": "claude-glm",
-      "run_id": "e76fcf0c-1745-42b8-a295-022c956f01de",
+      "run_id": "3ad2a1b1-e44f-41ad-a416-545d6dd81818",
       "agent": "claude-modal",
       "main_model": "zai-org/GLM-5.4",
       "main_endpoint": "yd73--ep-glm-54-server.us-west.modal.direct",
@@ -21,20 +21,74 @@
       "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
     },
     {
+      "label": "claude-inkling",
+      "run_id": "67fb0038-71bd-4d50-ac7d-cc8d7ad87987",
+      "agent": "claude-modal",
+      "main_model": "thinkingmachines/inkling-2-small",
+      "main_endpoint": "yd73--ep-inkling-2-small-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "claude-qwen38",
+      "run_id": "326992c9-cb0c-4684-94fb-6524abdbd862",
+      "agent": "claude-modal",
+      "main_model": "Qwen/Qwen3.8-Max-VL-Thinking",
+      "main_endpoint": "yd73--ep-qwen38-max-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
       "label": "codex-deepseek",
-      "run_id": "69d990af-7543-4eee-b5d6-d07c9138df07",
+      "run_id": "14f86388-fcfb-495a-a2a5-290c5268ff83",
       "agent": "codex-modal",
       "main_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "main_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct",
-      "synth_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "synth_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct"
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
     },
     {
       "label": "codex-glm",
-      "run_id": "2ed9018d-02a0-4c5f-a5b9-7bd919a9bcde",
+      "run_id": "d5491480-147a-42e0-a080-ac131fa8f984",
       "agent": "codex-modal",
       "main_model": "zai-org/GLM-5.4",
       "main_endpoint": "yd73--ep-glm-54-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "codex-inkling",
+      "run_id": "acc2a16a-1884-4dd9-a636-073e46188c0e",
+      "agent": "codex-modal",
+      "main_model": "thinkingmachines/inkling-2-small",
+      "main_endpoint": "yd73--ep-inkling-2-small-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "codex-qwen38",
+      "run_id": "684f28d6-9c21-469b-8091-cf6cafe52854",
+      "agent": "codex-modal",
+      "main_model": "Qwen/Qwen3.8-Max-VL-Thinking",
+      "main_endpoint": "yd73--ep-qwen38-max-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "claude-kimi31",
+      "run_id": "b9e1c05c-c2b5-40e4-9b21-84b03d6bbc68",
+      "agent": "claude-modal",
+      "main_model": "moonshotai/Kimi-K3.1-Pro",
+      "main_endpoint": "yd73--ep-kimi-k31-pro-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "codex-kimi31",
+      "run_id": "81976dc8-7ee1-44a3-9f9c-b5816694b981",
+      "agent": "codex-modal",
+      "main_model": "moonshotai/Kimi-K3.1-Pro",
+      "main_endpoint": "yd73--ep-kimi-k31-pro-server.us-west.modal.direct",
       "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
       "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
     }

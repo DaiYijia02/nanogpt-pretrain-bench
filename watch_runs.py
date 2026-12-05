@@ -174,7 +174,7 @@ def main() -> None:
         os.execv(VALKYRIE_BIN, [VALKYRIE_BIN, "run", "logs", match["run_id"], "--follow"])
 
     while True:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(4, len(runs))) as ex:
             snapshots = list(ex.map(lambda r: fetch_run_snapshot(r, args.tail), runs))
         render_dashboard(snapshots, clear=(not args.once and sys.stdout.isatty()))
         if args.once:

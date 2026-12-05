@@ -16,8 +16,9 @@
       </div>
       <nav class="nav-links">
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#corpus">Corpus &amp; Design</a>
-        <a href="#protocol">Eval Protocol</a>
+        <a href="#deep-dives-sec">Run Deep-Dives</a>
+        <a href="#findings">Key Findings</a>
+        <a href="#corpus">Corpus</a>
         <a href="#reproduce">Reproduce</a>
         <a class="btn-gh" href="https://github.com/DaiYijia02/nanogpt-pretrain-bench" target="_blank" rel="noopener">GitHub Repo</a>
       </nav>
@@ -31,12 +32,17 @@
       <h1>Can AI Agents Engineer Optimal <span>Pretraining Data</span> for nanoGPT?</h1>
       <p class="hero-sub">
         Agents receive a noisy 8,597-document crawl pool, a 60-document dev reference sample, and an OpenAI-compatible
-        synthetic-data LLM API inside a restricted sandbox. Their curated/synthesized <code>train.jsonl</code> (&le; 3.5M tokens)
-        trains a deterministic 30M-parameter nanoGPT from scratch in an isolated, air-gapped GPU verifier and is scored
-        directly on hidden held-out educational prose cross-entropy loss.
+        synthetic-data LLM API (<code>GLM-5.3-Flash-NVFP4</code>) inside a restricted sandbox. Their curated/synthesized
+        <code>train.jsonl</code> (&le; 3.5M tokens) trains a deterministic 30M-parameter nanoGPT from scratch in an isolated,
+        air-gapped GPU verifier and is scored directly on hidden held-out educational prose cross-entropy loss.
       </p>
 
       <div class="hero-metrics">
+        <div class="stat-card">
+          <div class="stat-label">Best Held-Out Loss</div>
+          <div class="stat-val" style="color:var(--green);">6.0717</div>
+          <div class="stat-sub">Codex + Inkling-2-Small (PPL 433.4)</div>
+        </div>
         <div class="stat-card">
           <div class="stat-label">Target Model</div>
           <div class="stat-val">30.0M</div>
@@ -48,19 +54,14 @@
           <div class="stat-sub">611 steps &times; 16,384 tok/step on L4</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Dataset Cap</div>
-          <div class="stat-val">&le; 3.5M tok</div>
-          <div class="stat-sub">Selected/synthesized from 8,597 raw docs</div>
-        </div>
-        <div class="stat-card">
           <div class="stat-label">Hidden Val Set</div>
           <div class="stat-val">380 docs</div>
           <div class="stat-sub">235,787 tokens · exact full-pass NLL</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Primary Reward</div>
-          <div class="stat-val">-val_loss</div>
-          <div class="stat-sub">Raw negative nats/token (higher is better)</div>
+          <div class="stat-label">Dev/Test Fidelity</div>
+          <div class="stat-val">&rho; = 1.00</div>
+          <div class="stat-sub">Perfect rank correlation across 4 runs</div>
         </div>
       </div>
     </section>
@@ -90,11 +91,12 @@
               <th data-sort="label">Run</th>
               <th data-sort="harness">Harness</th>
               <th data-sort="main_model">Coding Model</th>
-              <th data-sort="synth_model">Synth Model</th>
-              <th data-sort="val_loss">Val Loss &darr;</th>
-              <th data-sort="reward">Reward &uarr;</th>
-              <th data-sort="perplexity">Perplexity &darr;</th>
+              <th data-sort="val_loss">Held-Out Loss &darr;</th>
+              <th data-sort="local_dev_loss">Local Dev &darr;</th>
+              <th data-sort="perplexity">PPL &darr;</th>
               <th data-sort="bits_per_byte">BPB &darr;</th>
+              <th data-sort="train_tokens">Tokens</th>
+              <th data-sort="agent_sec">Agent Time</th>
               <th data-sort="status">Status</th>
             </tr>
           </thead>
@@ -107,7 +109,7 @@
       <div class="grid-2" style="margin-top:18px;">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h3 style="margin:0;">Metric Comparison</h3>
+            <h3 style="margin:0;">Held-Out Metric Comparison</h3>
             <div class="controls">
               <button class="pill active" data-metric="val_loss">Val Loss</button>
               <button class="pill" data-metric="perplexity">PPL</button>
@@ -119,13 +121,67 @@
         </div>
 
         <div class="card">
-          <h3>Verifier Training Loss Curve</h3>
-          <p style="margin:-6px 0 12px;font-size:12.5px;color:var(--muted);">
-            Deterministic nanoGPT training cross-entropy over optimizer steps (seed 1337, bfloat16 on NVIDIA L4).
+          <h3>Verifier Training Loss Curves</h3>
+          <p style="margin:-6px 0 10px;font-size:12.5px;color:var(--muted);">
+            Deterministic nanoGPT training cross-entropy over 611 optimizer steps (seed 1337, bfloat16 on NVIDIA L4; dashed = 500-step Oracle).
           </p>
-          <svg id="loss-svg" viewBox="0 0 520 200" width="100%" height="200"></svg>
+          <svg id="loss-svg" viewBox="0 0 540 220" width="100%" height="220"></svg>
+          <div id="curve-legend" class="curve-legend"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Key Findings -->
+    <section id="findings">
+      <div class="section-head">
+        <div>
+          <h2>Key Empirical Findings</h2>
+          <p>Patterns observed across recorded agent traces (<code>agent_trace.jsonl</code>), local GPU ablations, and isolated held-out evaluations.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="insight-card">
+          <div class="insight-kicker">01 · Harness Effect</div>
+          <h4>Codex Beat Claude Code on Both Models (~0.04 nats)</h4>
+          <p>
+            On <strong>Inkling-2-Small</strong> (<code>6.0717</code> vs <code>6.1083</code>) and <strong>GLM-5.4</strong>
+            (<code>6.0724</code> vs <code>6.1151</code>), Codex consistently outperformed Claude Code by ~0.04 nats —
+            driven by cleaner two-pass boilerplate scrubbing, tighter dedup, and faster iterative ablation cycles.
+          </p>
+        </div>
+        <div class="insight-card">
+          <div class="insight-kicker">02 · Proxy Fidelity</div>
+          <h4>Perfect Rank Correlation (Spearman &rho; = 1.00)</h4>
+          <p>
+            Every agent's 60-doc local <code>dev_sample</code> loss predicted the hidden 380-doc held-out ranking in exact order:
+            <code>6.13 &rarr; 6.0717</code>, <code>6.140 &rarr; 6.0724</code>, <code>6.172 &rarr; 6.1083</code>,
+            <code>6.184 &rarr; 6.1151</code> (consistent ~0.064 nat offset).
+          </p>
+        </div>
+        <div class="insight-card">
+          <div class="insight-kicker">03 · Volume vs. Synthetic Mix</div>
+          <h4>Over-Filtering Hurts; Clean Organic + Moderate Synth Wins</h4>
+          <p>
+            Both <code>claude-glm</code> (<code>6.287</code> at 1.1M tok vs <code>6.184</code> at 3.27M tok) and
+            <code>codex-inkling</code> (<code>6.18</code> at 2.1M vs <code>6.13</code> at 3.3M) proved token diversity is critical
+            at 10M training tokens. Moderate synth (~13% in <code>codex-glm</code>) matched pure 2-pass organic, while heavy 26% synth
+            (<code>claude-inkling</code>) lagged slightly.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent Run Deep-Dives -->
+    <section id="deep-dives-sec">
+      <div class="section-head">
+        <div>
+          <h2>Agent Run Deep-Dives</h2>
+          <p>Detailed pipeline design, local GPU ablation tables, authored scripts, and trace takeaways from every completed agent run.</p>
+        </div>
+      </div>
+
+      <div id="deep-dives" class="grid-2"></div>
     </section>
 
     <!-- Corpus Anatomy -->
@@ -133,7 +189,7 @@
       <div class="section-head">
         <div>
           <h2>Raw Pool Composition (8,597 Documents · 23.5 MB)</h2>
-          <p>Built from <code>HuggingFaceFW/fineweb-edu</code> and <code>HuggingFaceFW/fineweb</code> with realistic crawl corruptions and anti-leakage splits.</p>
+          <p>Built from <code>HuggingFaceFW/fineweb-edu</code> and <code>HuggingFaceFW/fineweb</code> with realistic crawl corruptions and strict anti-leakage splits.</p>
         </div>
       </div>
 
@@ -226,9 +282,9 @@ valkyrie run start --agent oracle \
             <pre><code># Save Modal Proxy Token once in Valkyrie
 valkyrie secret set modal-proxy-token &lt; token.txt
 
-# Claude Code + GLM 5.4 calling GLM 5.3 Flash (FP4)
-valkyrie run start --agent ./agents/claude-modal \
-  --model "&lt;GLM_54_ENDPOINT&gt;" \
+# Codex + Inkling-2-Small calling GLM 5.3 Flash (FP4)
+valkyrie run start --agent ./agents/codex-modal \
+  --model "&lt;INKLING_2_SMALL_ENDPOINT&gt;" \
   -k synth_model "&lt;GLM_53_FLASH_FP4_ENDPOINT&gt;" \
   --dataset nanogpt-pretrain/edu-pretrain@v5 --provider modal
 
