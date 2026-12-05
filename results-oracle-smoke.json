@@ -1,0 +1,197 @@
+{
+    "benchmark_id": "65e8f615-81d9-4ab8-b257-ac63fb74d4b9",
+    "benchmark_name": "nanogpt-pretrain",
+    "started_at": "2026-12-05T20:11:28.691951",
+    "finished_at": "2026-12-05T20:15:36.185283",
+    "status": "FINISHED",
+    "benchmark_arguments": {
+        "contract": {
+            "name": "oracle",
+            "install_cmd": "",
+            "run_cmd": "DEBIAN_FRONTEND=noninteractive bash /solution/solve.sh; echo \"solve.sh exited with $?\"",
+            "output_artifacts": [],
+            "egress_allowlist": [],
+            "allow_provider_tools": false,
+            "isolate_agent_uid": false,
+            "inference_settings_attested": false
+        },
+        "agent_attempts": [],
+        "concurrency": 5,
+        "dataset": "edu-pretrain",
+        "dataset_version": {
+            "id": "nanogpt-pretrain/edu-pretrain@2"
+        },
+        "sandbox_provider": "modal",
+        "sandbox_provider_secret_name": "valkyrie/tenants/9802a68a-90c2-4a1a-85df-1f200a4b4fbb/modal-credentials",
+        "environment": "aws",
+        "properties": {
+            "region": "us-east-1",
+            "s3_bucket": "valkyrie-629807611108-prod-20f19401ab0c6eb8",
+            "log_group": "/valkyrie/benchmarks-prod/tenants/9802a68a-90c2-4a1a-85df-1f200a4b4fbb",
+            "log_retention_days": 365
+        }
+    },
+    "final_evaluation": {
+        "id": "7c5713d3-36ef-4014-879f-1cee0ad98894",
+        "org_id": "9802a68a-90c2-4a1a-85df-1f200a4b4fbb",
+        "benchmark": "65e8f615-81d9-4ab8-b257-ac63fb74d4b9",
+        "properties": {
+            "total": 1,
+            "n_trials": 1,
+            "n_errors": 0,
+            "reward_stats": {
+                "reward": {
+                    "-6.306156": [
+                        "nanogpt-edu-pretrain"
+                    ]
+                },
+                "val_loss": {
+                    "6.306156": [
+                        "nanogpt-edu-pretrain"
+                    ]
+                },
+                "exp_neg_val_loss": {
+                    "0.00182504": [
+                        "nanogpt-edu-pretrain"
+                    ]
+                },
+                "perplexity": {
+                    "547.934603": [
+                        "nanogpt-edu-pretrain"
+                    ]
+                },
+                "bits_per_byte": {
+                    "1.949818": [
+                        "nanogpt-edu-pretrain"
+                    ]
+                }
+            },
+            "metrics": [
+                {
+                    "bits_per_byte": 1.949818,
+                    "exp_neg_val_loss": 0.001825,
+                    "perplexity": 547.934603,
+                    "reward": -6.306156,
+                    "val_loss": 6.306156,
+                    "valid_trial_rate": 1.0
+                }
+            ],
+            "score_key": null,
+            "mean_reward": null,
+            "scorer": {
+                "digest": "sha256:61985e0da7c84192af3896d89ac39e305150024c36959da8d21c85632d5771c2",
+                "duration": 0.11424027900000056
+            }
+        }
+    },
+    "average_task_breakdown": {
+        "sandbox_build_duration": 1.1942898490000005,
+        "agent_run_duration": 55.28626822800001,
+        "evaluation_run_duration": 151.275033748,
+        "sandbox_run_duration": 216.32592709
+    },
+    "evaluation_results": {
+        "nanogpt-edu-pretrain": {
+            "task_id": "nanogpt-edu-pretrain",
+            "rewards": {
+                "reward": -6.306156,
+                "val_loss": 6.306156,
+                "exp_neg_val_loss": 0.00182504,
+                "perplexity": 547.934603,
+                "bits_per_byte": 1.949818
+            },
+            "verifier_result": {
+                "rewards": {
+                    "reward": -6.306156,
+                    "val_loss": 6.306156,
+                    "exp_neg_val_loss": 0.00182504,
+                    "perplexity": 547.934603,
+                    "bits_per_byte": 1.949818
+                },
+                "details": {
+                    "status": "success",
+                    "scores": {
+                        "reward": {
+                            "value": -6.306156,
+                            "stderr": null
+                        },
+                        "val_loss": {
+                            "value": 6.306156,
+                            "stderr": null
+                        },
+                        "exp_neg_val_loss": {
+                            "value": 0.00182504,
+                            "stderr": null
+                        },
+                        "perplexity": {
+                            "value": 547.934603,
+                            "stderr": null
+                        },
+                        "bits_per_byte": {
+                            "value": 1.949818,
+                            "stderr": null
+                        }
+                    },
+                    "metadata": {
+                        "train_docs": 5625,
+                        "train_tokens": 3435882,
+                        "train_bytes": 15873369,
+                        "train_file_bytes": 16119139,
+                        "val_docs": 380,
+                        "val_tokens": 235787,
+                        "val_bytes": 1100183,
+                        "model_params": 30036864,
+                        "max_iters": 500,
+                        "final_train_loss": 5.993487,
+                        "train_loss_curve": [
+                            {
+                                "step": 100,
+                                "train_loss": 6.76538
+                            },
+                            {
+                                "step": 200,
+                                "train_loss": 6.37113
+                            },
+                            {
+                                "step": 300,
+                                "train_loss": 6.2336
+                            },
+                            {
+                                "step": 400,
+                                "train_loss": 5.96274
+                            },
+                            {
+                                "step": 500,
+                                "train_loss": 5.99349
+                            }
+                        ],
+                        "device": "NVIDIA L4",
+                        "dtype": "torch.bfloat16",
+                        "elapsed_sec": 120.09
+                    }
+                }
+            },
+            "metadata": {
+                "reward_source": "/logs/verifier/reward.json",
+                "verifier_exit_code": 0,
+                "verifier_output": "[verifier] Loaded held-out val: 380 docs, 235,787 tokens, 1,100,183 bytes\n[verifier] Valid submission: 5,625 docs | 3,435,882 tokens | 16.12 MB\n[verifier] Training nanoGPT: params=30,036,864 device=cuda (NVIDIA L4) dtype=torch.bfloat16\n[verifier] step  100/500 | lr=5.84e-04 | train_loss=6.7654 | 23.3s\n[verifier] step  200/500 | lr=4.67e-04 | train_loss=6.3711 | 45.9s\n[verifier] step  300/500 | lr=2.85e-04 | train_loss=6.2336 | 68.3s\n[verifier] step  400/500 | lr=1.24e-04 | train_loss=5.9627 | 90.8s\n[verifier] step  500/500 | lr=6.00e-05 | train_loss=5.9935 | 113.3s\n[verifier] DONE | heldout_val_loss=6.306156 | reward=-6.306156 | ppl=547.93 | elapsed=120.1s\n",
+                "verifier_environment_mode": "separate"
+            },
+            "agent_caused_exit_reason": null,
+            "task_breakdown": {
+                "sandbox_build_duration": 1.1942898490000005,
+                "agent_run_duration": 55.28626822800001,
+                "sandbox_run_duration": 216.32592709,
+                "base_generation_allowance_seconds": 1800.0,
+                "external_service_overhead_seconds": null,
+                "external_service_credit_revision": null,
+                "evaluation_run_duration": 151.275033748,
+                "accounting_id": null,
+                "cumulative_time_credit_cap_seconds": null,
+                "external_service_credit_applied_seconds": null,
+                "generation_elapsed_seconds": 55.28626995500002
+            },
+            "attempts": 1
+        }
+    }
+}

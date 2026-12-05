@@ -1,0 +1,42 @@
+{
+  "dataset": "nanogpt-pretrain/edu-pretrain@5",
+  "provider": "modal",
+  "runs": [
+    {
+      "label": "claude-deepseek",
+      "run_id": "21d8c4c9-acf5-46c4-8fca-9d7289a07611",
+      "agent": "claude-modal",
+      "main_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "main_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct",
+      "synth_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "synth_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct"
+    },
+    {
+      "label": "claude-glm",
+      "run_id": "e76fcf0c-1745-42b8-a295-022c956f01de",
+      "agent": "claude-modal",
+      "main_model": "zai-org/GLM-5.4",
+      "main_endpoint": "yd73--ep-glm-54-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    },
+    {
+      "label": "codex-deepseek",
+      "run_id": "69d990af-7543-4eee-b5d6-d07c9138df07",
+      "agent": "codex-modal",
+      "main_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "main_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct",
+      "synth_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "synth_endpoint": "yd73--ep-deepseek-v41-flash-1017-server.us-west.modal.direct"
+    },
+    {
+      "label": "codex-glm",
+      "run_id": "2ed9018d-02a0-4c5f-a5b9-7bd919a9bcde",
+      "agent": "codex-modal",
+      "main_model": "zai-org/GLM-5.4",
+      "main_endpoint": "yd73--ep-glm-54-server.us-west.modal.direct",
+      "synth_model": "nvidia/GLM-5.3-Flash-NVFP4",
+      "synth_endpoint": "yd73--ep-glm-53-flash-nvfp4-server.us-west.modal.direct"
+    }
+  ]
+}

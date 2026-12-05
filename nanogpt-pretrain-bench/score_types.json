@@ -1,0 +1,22 @@
+{
+  "reward": {
+    "unit": "neg_nats",
+    "description": "Primary reward: negative held-out cross-entropy loss (-val_loss, higher is better)."
+  },
+  "val_loss": {
+    "unit": "nats",
+    "description": "Exact deterministic held-out cross-entropy loss in nats/token (lower is better)."
+  },
+  "exp_neg_val_loss": {
+    "unit": "ratio",
+    "description": "Inverse perplexity exp(-val_loss) in (0, 1] (higher is better)."
+  },
+  "perplexity": {
+    "unit": "ppl",
+    "description": "Held-out perplexity exp(val_loss) (lower is better)."
+  },
+  "bits_per_byte": {
+    "unit": "bpb",
+    "description": "Tokenizer-agnostic bits per UTF-8 byte on the held-out validation corpus (lower is better)."
+  }
+}

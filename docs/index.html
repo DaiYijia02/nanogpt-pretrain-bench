@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nanoGPT-Pretrain-Bench — LLM Pretraining Data Engineering Benchmark</title>
+  <meta name="description" content="A Valkyrie + Modal GPU benchmark evaluating AI agents on curating, salvaging, deduplicating, and synthesizing an optimal pretraining dataset for nanoGPT." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>nanoGPT-Pretrain-Bench</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#corpus">Corpus &amp; Design</a>
+        <a href="#protocol">Eval Protocol</a>
+        <a href="#reproduce">Reproduce</a>
+        <a class="btn-gh" href="https://github.com/DaiYijia02/nanogpt-pretrain-bench" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" style="border-top:none;">
+      <div class="eyebrow">Valkyrie (Vals AI) · Modal NVIDIA L4 · Harbor Standard</div>
+      <h1>Can AI Agents Engineer Optimal <span>Pretraining Data</span> for nanoGPT?</h1>
+      <p class="hero-sub">
+        Agents receive a noisy 8,597-document crawl pool, a 60-document dev reference sample, and an OpenAI-compatible
+        synthetic-data LLM API inside a restricted sandbox. Their curated/synthesized <code>train.jsonl</code> (&le; 3.5M tokens)
+        trains a deterministic 30M-parameter nanoGPT from scratch in an isolated, air-gapped GPU verifier and is scored
+        directly on hidden held-out educational prose cross-entropy loss.
+      </p>
+
+      <div class="hero-metrics">
+        <div class="stat-card">
+          <div class="stat-label">Target Model</div>
+          <div class="stat-val">30.0M</div>
+          <div class="stat-sub">nanoGPT · 6L · 6H · 384d · GPT-2 BPE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Training Budget</div>
+          <div class="stat-val">10.0M tok</div>
+          <div class="stat-sub">611 steps &times; 16,384 tok/step on L4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Dataset Cap</div>
+          <div class="stat-val">&le; 3.5M tok</div>
+          <div class="stat-sub">Selected/synthesized from 8,597 raw docs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hidden Val Set</div>
+          <div class="stat-val">380 docs</div>
+          <div class="stat-sub">235,787 tokens · exact full-pass NLL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Primary Reward</div>
+          <div class="stat-val">-val_loss</div>
+          <div class="stat-sub">Raw negative nats/token (higher is better)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section id="leaderboard">
+      <div class="section-head">
+        <div>
+          <h2>Leaderboard</h2>
+          <p id="updated-at">Loading benchmark results...</p>
+        </div>
+        <div class="controls">
+          <button class="pill active" data-filter="all">All Runs</button>
+          <button class="pill" data-filter="completed">Completed</button>
+          <button class="pill" data-filter="running">Running</button>
+          <button class="pill" data-filter="claude-modal">Claude Code</button>
+          <button class="pill" data-filter="codex-modal">Codex</button>
+          <button class="pill" data-filter="oracle">Oracle</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th data-sort="label">Run</th>
+              <th data-sort="harness">Harness</th>
+              <th data-sort="main_model">Coding Model</th>
+              <th data-sort="synth_model">Synth Model</th>
+              <th data-sort="val_loss">Val Loss &darr;</th>
+              <th data-sort="reward">Reward &uarr;</th>
+              <th data-sort="perplexity">Perplexity &darr;</th>
+              <th data-sort="bits_per_byte">BPB &darr;</th>
+              <th data-sort="status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+
+      <div id="run-detail" class="detail-box" style="display:none;"></div>
+
+      <div class="grid-2" style="margin-top:18px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="margin:0;">Metric Comparison</h3>
+            <div class="controls">
+              <button class="pill active" data-metric="val_loss">Val Loss</button>
+              <button class="pill" data-metric="perplexity">PPL</button>
+              <button class="pill" data-metric="bits_per_byte">BPB</button>
+            </div>
+          </div>
+          <div id="chart-metric-label" style="font-size:12px;color:var(--muted);margin-bottom:14px;"></div>
+          <div id="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <h3>Verifier Training Loss Curve</h3>
+          <p style="margin:-6px 0 12px;font-size:12.5px;color:var(--muted);">
+            Deterministic nanoGPT training cross-entropy over optimizer steps (seed 1337, bfloat16 on NVIDIA L4).
+          </p>
+          <svg id="loss-svg" viewBox="0 0 520 200" width="100%" height="200"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Corpus Anatomy -->
+    <section id="corpus">
+      <div class="section-head">
+        <div>
+          <h2>Raw Pool Composition (8,597 Documents · 23.5 MB)</h2>
+          <p>Built from <code>HuggingFaceFW/fineweb-edu</code> and <code>HuggingFaceFW/fineweb</code> with realistic crawl corruptions and anti-leakage splits.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="corpus-bar" class="stacked-bar"></div>
+        <div id="corpus-legend" class="legend-grid"></div>
+      </div>
+    </section>
+
+    <!-- Evaluation Protocol -->
+    <section id="protocol">
+      <div class="section-head">
+        <div>
+          <h2>Architecture &amp; Anti-Cheating Guarantees</h2>
+          <p>Strict container and data isolation powered by Valkyrie's separate verifier mode on Modal GPUs.</p>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="step-num">Stage 01 · Agent Sandbox</div>
+          <h4>Curate, Salvage &amp; Synthesize</h4>
+          <p>
+            Agent runs with <code>network_mode = "allowlist"</code> permitting only Modal's Model API gateway
+            (no HuggingFace or web access). Can inspect <code>dev_sample.jsonl</code> (60 docs), run local ablations
+            via <code>smoke_train.py</code>, and call <code>SYNTH_MODEL</code> for synthetic educational prose.
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Stage 02 · Artifact Boundary</div>
+          <h4>Text-Only Submission Transfer</h4>
+          <p>
+            Only <code>/app/output/train.jsonl</code> is transferred into the fresh verifier container. Validated for
+            UTF-8 JSONL schema, &le; 25 MB file size, and <code>100,000 &ndash; 3,500,000</code> GPT-2 BPE tokens.
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Stage 03 · Air-Gapped Verifier</div>
+          <h4>Deterministic 30M nanoGPT Run</h4>
+          <p>
+            Runs in <code>environment_mode = "separate"</code> with <code>network_mode = "no-network"</code> on an NVIDIA L4.
+            Trains 611 steps (10.01M token updates) from scratch with fixed seed 1337, then evaluates exact cross-entropy across
+            all 235,787 tokens of <code>heldout_val.jsonl.gz</code>.
+          </p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">Stage 04 · Anti-Leakage</div>
+          <h4>Zero Overlap Partitioning</h4>
+          <p>
+            <code>heldout_val</code> (380 docs), <code>dev_sample</code> (60 docs), and <code>raw_pool</code> are strictly
+            disjoint by SHA-256 hash and 8-gram Jaccard overlap (&gt; 0.15 excluded). Copying <code>dev_sample</code>
+            into training degrades held-out loss.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reproduce -->
+    <section id="reproduce">
+      <div class="section-head">
+        <div>
+          <h2>Reproduce on Valkyrie + Modal</h2>
+          <p>Validate locally, push to Valkyrie, and run the oracle or Claude Code / Codex agent packages.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Validate &amp; Publish Dataset</h3>
+          <div class="code-wrap">
+            <button class="copy-btn">Copy</button>
+            <pre><code># Validate Harbor/Valkyrie dataset standard locally
+valkyrie dataset check ./nanogpt-pretrain-bench
+
+# Push versioned dataset to Valkyrie
+valkyrie dataset push nanogpt-pretrain/edu-pretrain \
+  ./nanogpt-pretrain-bench --tag v5
+
+# Run deterministic oracle smoke test on Modal GPU
+valkyrie run start --agent oracle \
+  --dataset nanogpt-pretrain/edu-pretrain@v5 \
+  --provider modal</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Run Claude Code / Codex Agents</h3>
+          <div class="code-wrap">
+            <button class="copy-btn">Copy</button>
+            <pre><code># Save Modal Proxy Token once in Valkyrie
+valkyrie secret set modal-proxy-token &lt; token.txt
+
+# Claude Code + GLM 5.4 calling GLM 5.3 Flash (FP4)
+valkyrie run start --agent ./agents/claude-modal \
+  --model "&lt;GLM_54_ENDPOINT&gt;" \
+  -k synth_model "&lt;GLM_53_FLASH_FP4_ENDPOINT&gt;" \
+  --dataset nanogpt-pretrain/edu-pretrain@v5 --provider modal
+
+# Monitor live progress of all runs
+python3 watch_runs.py</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>nanoGPT-Pretrain-Bench · Built for Valkyrie (Vals AI) &amp; Modal</div>
+    <div>
+      <a href="https://github.com/DaiYijia02/nanogpt-pretrain-bench" target="_blank" rel="noopener">Source on GitHub</a>
+      &nbsp;&middot;&nbsp;
+      <a href="./data/leaderboard.json" target="_blank" rel="noopener">leaderboard.json</a>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

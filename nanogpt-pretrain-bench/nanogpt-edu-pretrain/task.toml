@@ -1,0 +1,38 @@
+schema_version = "1.3"
+artifacts = ["/app/output/train.jsonl"]
+
+[task]
+name = "eval-hackathon/nanogpt-edu-pretrain"
+
+[metadata]
+category = "ml-data-engineering"
+tags = ["nanogpt", "pretraining", "data-curation", "synthetic-data", "llm"]
+
+[metadata.valkyrie]
+verifier_result_file = "details.json"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+workdir = "/app"
+network_mode = "allowlist"
+allowed_hosts = ["inference.us-west.modal.direct", "inference.eu-west.modal.direct"]
+cpus = 4
+memory_mb = 16384
+storage_mb = 30720
+gpus = 1
+gpu_types = ["l4", "a10", "t4"]
+build_timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+timeout_sec = 900.0
+
+[verifier.environment]
+cpus = 4
+memory_mb = 16384
+storage_mb = 30720
+gpus = 1
+gpu_types = ["l4", "a10", "t4"]

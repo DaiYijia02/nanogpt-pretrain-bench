@@ -1,0 +1,42 @@
+name: codex-modal
+install_cmd: |
+  set -eu
+  RUN_PY="$(find . /agent /root /tmp -maxdepth 4 -name run.py 2>/dev/null | head -n 1)"
+  echo "[install] found run.py at: $RUN_PY (pwd=$(pwd))"
+  cp "$RUN_PY" /usr/local/bin/valk_agent_run.py
+  chmod +x /usr/local/bin/valk_agent_run.py
+  if ! command -v node >/dev/null 2>&1; then
+    apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    apt-get install -y --no-install-recommends nodejs
+  fi
+  npm install -g @openai/codex
+install_egress: "*"
+egress_allowlist:
+  - inference.us-west.modal.direct
+  - inference.eu-west.modal.direct
+output_artifacts:
+  - .agent_logs/agent_trace.jsonl
+  - .agent_logs/agent_summary.json
+  - .agent_logs/agent_stderr.log
+secrets:
+  MODAL_PROXY_TOKEN: modal-proxy-token
+defaults:
+  model:
+    type: str
+    required: true
+    description: Modal Model API hostname for the coding agent (e.g. DeepSeek-V4.1-Flash-1017 or GLM-5.4).
+kwargs:
+  synth_model:
+    type: str
+    required: true
+    description: Modal Model API hostname for synthetic data generation (e.g. DeepSeek-V4.1-Flash-1017 or GLM-5.3-Flash-NVFP4).
+  region:
+    type: str
+    required: false
+    default: us-west
+    choices:
+      - us-west
+      - eu-west
+    description: Modal Model API routing region.
+run_cmd: python3 /usr/local/bin/valk_agent_run.py --problem {problem_statement_path} --model {model} --synth-model {synth_model} --region {region}

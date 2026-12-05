@@ -1,0 +1,40 @@
+{
+  "status": "success",
+  "scores": {
+    "reward": {
+      "value": -4.6215,
+      "stderr": null
+    },
+    "val_loss": {
+      "value": 4.6215,
+      "stderr": null
+    },
+    "exp_neg_val_loss": {
+      "value": 0.00983804,
+      "stderr": null
+    },
+    "perplexity": {
+      "value": 101.646393,
+      "stderr": null
+    },
+    "bits_per_byte": {
+      "value": 1.592418,
+      "stderr": null
+    }
+  },
+  "metadata": {
+    "train_docs": 3100,
+    "train_tokens": 2350000,
+    "train_bytes": 10120000,
+    "train_file_bytes": 10240000,
+    "val_docs": 380,
+    "val_tokens": 252000,
+    "val_bytes": 1100000,
+    "model_params": 30016128,
+    "max_iters": 611,
+    "final_train_loss": 4.3821,
+    "device": "NVIDIA L4",
+    "dtype": "torch.bfloat16",
+    "elapsed_sec": 48.2
+  }
+}

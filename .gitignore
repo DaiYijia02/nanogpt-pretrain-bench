@@ -1,0 +1,18 @@
+# Secrets & local credentials (NEVER commit)
+modal.json
+*.key
+*.pem
+.env
+.env.*
+*secret*
+*token*
+
+# macOS & Python caches
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+
+# Scratch / intermediate run downloads
+runs/*-attempt*/
+*.zip
